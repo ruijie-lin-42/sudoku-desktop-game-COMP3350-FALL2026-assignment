@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.File;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -63,6 +64,37 @@ public class FileSudokuBoardDaoTest {
             assertEquals(sampleBoard.getField(0, 0), readBoard.getField(0, 0));
             assertEquals(sampleBoard.getField(0, 5), readBoard.getField(0, 5));
             assertEquals(sampleBoard.getField(4, 7), readBoard.getField(4, 7));
+
+        } catch (Exception e) {
+            Assertions.fail();
+        }
+
+    }
+
+    @Test
+    public void names_shouldSuccessAndReturn_whenFileExists() {
+        SudokuBoard sampleBoard = new SudokuBoard(new BacktrackingSudokuSolver());
+        try {
+            sampleBoard.solveGame();
+        } catch (FillingBoardSudokuException e) {
+            e.printStackTrace();
+        }
+
+        sampleBoard.setField(0, 0, 5);
+        sampleBoard.setField(0, 5, 9);
+        sampleBoard.setField(4, 7, 2);
+
+        final String boardName = "test_board";
+
+        assertNotNull(sampleBoard);
+
+        try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.createSudokuBoardDao(TEST_DIRECTORY)) {
+            assertDoesNotThrow(() -> dao.write(boardName, sampleBoard));
+
+            assertTrue(new File(TEST_DIRECTORY, boardName).exists());
+
+            List<String> fileNames = assertDoesNotThrow(dao::names);
+            assertTrue(fileNames.contains(boardName));
 
         } catch (Exception e) {
             Assertions.fail();
